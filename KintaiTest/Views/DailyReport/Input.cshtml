@@ -1,0 +1,78 @@
+﻿@model KintaiTest.Models.DailyReportCalendarViewModel
+@{
+    ViewBag.Title = "日報入力カレンダー";
+    var useId = Model.UserID;
+    var userName = Model.UserName;
+    var department = Model.DepartmentName;
+    var targetDate = Model.TargetMonth; // 例: 2025-07-01
+    var prevMonth = targetDate.AddMonths(-1);
+    var nextMonth = targetDate.AddMonths(1);
+    var firstDay = new DateTime(targetDate.Year, targetDate.Month, 1);
+    var lastDay = firstDay.AddMonths(1).AddDays(-1);
+    var daysInMonth = DateTime.DaysInMonth(targetDate.Year, targetDate.Month);
+    var startDayOfWeek = (int)firstDay.DayOfWeek;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between mb-3">
+        <div>
+            <strong>ユーザーID: @useId <br /></strong>
+            <strong>@userName さん（@department）</strong>
+        </div>
+        <div>
+            <a href="@Url.Action("Menu", "User" )" class="btn btn-secondary">メニューに戻る</a>
+        </div>
+    </div>
+
+    <h2>@targetDate.ToString("yyyy年MM月") の日報入力</h2>
+
+    <div class="d-flex justify-content-between mb-2">
+        <a href="@Url.Action("Input", "DailyReport" , new { year=prevMonth.Year, month=prevMonth.Month })" class="btn btn-outline-primary">← 前月</a>
+        <a href="@Url.Action("Input", "DailyReport" , new { year=nextMonth.Year, month=nextMonth.Month })" class="btn btn-outline-primary">次月 →</a>
+    </div>
+
+    <table class="table table-bordered text-center">
+        <thead>
+            <tr>
+                <th>日</th>
+                <th>月</th>
+                <th>火</th>
+                <th>水</th>
+                <th>木</th>
+                <th>金</th>
+                <th>土</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{ int dayCounter = 1 - startDayOfWeek; }
+            @for (int week = 0; week < 6; week++)
+            {
+            <tr>
+                @for (int dow = 0; dow < 7; dow++)
+                {
+                var currentDay = dayCounter <= 0 || dayCounter > daysInMonth ? (int?)null : dayCounter;
+                <td>
+                    @if (currentDay.HasValue)
+                    {
+                        var date = new DateTime(targetDate.Year, targetDate.Month, currentDay.Value);
+                        var isRegistered = Model.RegisteredDates?.Contains(date) ?? false;
+                    <a href="@Url.Action("Edit", "DailyReport" , new { date=date.ToString("yyyy-MM-dd") })"
+                       class="btn btn-sm @(isRegistered ? " btn-success" : "btn-outline-secondary" )">
+                        @currentDay
+                    </a>
+                    }
+                </td>
+                dayCounter++;
+                }
+            </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<style>
+    td {
+        height: 60px;
+        vertical-align: middle;
+    }
+</style>

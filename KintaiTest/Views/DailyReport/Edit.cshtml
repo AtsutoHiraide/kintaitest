@@ -1,0 +1,54 @@
+﻿@model KintaiTest.Models.DailyReportDetailViewModel
+@{
+    ViewBag.Title = "日報入力詳細";
+    var isSubmitted = Model.IsSubmitted;
+}
+
+<h2>日報入力（@Model.WorkDate.ToString("yyyy-MM-dd")）</h2>
+<p>ユーザーID: @Model.UserID　名前: @Model.UserName　部署: @Model.DepartmentName</p>
+
+<form method="post" action="@Url.Action("Save", "DailyReport" )">
+    <input type="hidden" name="WorkDate" value="@Model.WorkDate.ToString(" yyyy-MM-dd")" />
+    <table class="table">
+        <thead>
+            <tr>
+                <th>作業区分</th>
+                <th>作業内容</th>
+                <th>開始時刻</th>
+                <th>終了時刻</th>
+                <th>実績工数</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="detail-rows">
+            @for (int i = 0; i < Model.Details.Count; i++)
+            {
+            <tr>
+                <td>
+                    @Html.DropDownListFor(m => m.Details[i].WorkTypeCode, Model.WorkTypeList, new { @class = "form-control", disabled = isSubmitted ? "disabled" : null })
+                </td>
+                <td>
+                    @Html.TextAreaFor(m => m.Details[i].Description, new { @class = "form-control", disabled = isSubmitted ? "disabled" : null })
+                </td>
+                <td>
+                    @Html.TextBoxFor(m => m.Details[i].StartTime, "{0:hh:mm}", new { type = "time", @class = "form-control", disabled = isSubmitted ? "disabled" : null })
+                </td>
+                <td>
+                    @Html.TextBoxFor(m => m.Details[i].EndTime, "{0:hh:mm}", new { type = "time", @class = "form-control", disabled = isSubmitted ? "disabled" : null })
+                </td>
+                <td>
+                    @Html.TextBoxFor(m => m.Details[i].ActualTime, new { @class = "form-control", disabled = isSubmitted ? "disabled" : null })
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!isSubmitted)
+    {
+    <button type="submit" class="btn btn-primary">一時保存</button>
+    <button type="submit" name="submitFlag" value="1" class="btn btn-danger" onclick="return confirm('提出後は編集できません。提出しますか？')">提出</button>
+    }
+
+    <a href="@Url.Action("Input", "DailyReport" )" class="btn btn-secondary">戻る</a>
+</form>

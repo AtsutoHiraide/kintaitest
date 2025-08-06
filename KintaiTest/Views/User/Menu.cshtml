@@ -1,0 +1,46 @@
+﻿@model KintaiTest.Models.UserMenuViewModel
+@{
+    ViewBag.Title = "従業員メニュー";
+}
+
+<h2>ようこそ、@Model.UserName さん</h2>
+<p>ユーザーID:@Model.UserID 所属：@Model.DepartmentName</p>
+
+<h3>📢 お知らせ</h3>
+@if (Model.Messages.Any())
+{
+    <ul>
+        @foreach (var msg in Model.Messages)
+        {
+            <li>
+                <strong>@msg.Title</strong>（@msg.PostedAt.ToShortDateString()）<br />
+                @Html.Raw(msg.Content)
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>現在、お知らせはありません。</p>
+}
+
+
+<hr />
+
+<div class="menu">
+    <ul class="list-unstyled">
+        <li><a href="@Url.Action("Input", "DailyReport")" class="btn btn-outline-primary w-100 mb-2">📝 日報入力</a></li>
+        <li><a href="@Url.Action("History", "DailyReport")" class="btn btn-outline-secondary w-100 mb-2">📊 日報確認・修正</a></li>
+        <li><a href="@Url.Action("ChangePassword", "Account")" class="btn btn-outline-warning w-100 mb-2">🔐 パスワード変更</a></li>
+        <li><a href="@Url.Action("History", "Attendance")" class="btn btn-outline-success w-100 mb-2">⏰ 勤怠履歴</a></li>
+        <li><a href="@Url.Action("Profile", "Account")" class="btn btn-outline-info w-100 mb-2">👤 プロファイル確認</a></li>
+        <li><a href="@Url.Action("Logout", "Account")" class="btn btn-outline-danger w-100">🚪 ログアウト</a></li>
+    </ul>
+</div>
+
+<style>
+    .menu {
+        max-width: 400px;
+        margin: 20px auto;
+    }
+</style>
